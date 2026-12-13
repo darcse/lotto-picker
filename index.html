@@ -167,8 +167,8 @@
       color: #ffffff;
     }
 
-    #history-second-button {
-      background: #868e96;
+    #solo-button {
+      background: #d97706;
       color: #ffffff;
     }
 
@@ -814,7 +814,7 @@
         </div>
         <div id="filter-panel" class="filter-panel" aria-label="역대 분포 기반 고급 필터">
           <div class="filter-panel-header">
-            <span class="filter-panel-title">역대 당첨 분포 필터 (빈도 · 비출현 · 음양오행 · 사주에 적용)</span>
+            <span class="filter-panel-title">역대 당첨 분포 필터 (빈도 · 비출현 · 독식모드 · 음양오행 · 사주에 적용)</span>
             <div class="filter-presets">
               <button id="filter-preset-default" class="filter-preset-btn" type="button">기본 추천</button>
               <button id="filter-preset-all" class="filter-preset-btn" type="button">전체 켜기</button>
@@ -831,7 +831,7 @@
           <button id="frequency-button" class="button" type="button" disabled>빈도</button>
           <button id="overdue-button" class="button" type="button" disabled>비출현</button>
           <button id="history-first-button" class="button" type="button">역대1등</button>
-          <button id="history-second-button" class="button" type="button">역대2등</button>
+          <button id="solo-button" class="button" type="button">독식모드</button>
           <button id="fortune-button" class="button" type="button">음양오행</button>
           <button id="saju-button" class="button" type="button">사주</button>
         </div>
@@ -887,7 +887,7 @@
     const frequencyButton = document.querySelector('#frequency-button');
     const overdueButton = document.querySelector('#overdue-button');
     const historyFirstButton = document.querySelector('#history-first-button');
-    const historySecondButton = document.querySelector('#history-second-button');
+    const soloButton = document.querySelector('#solo-button');
     const fortuneButton = document.querySelector('#fortune-button');
     const sajuButton = document.querySelector('#saju-button');
     const sajuPanel = document.querySelector('#saju-panel');
@@ -1437,21 +1437,58 @@
       });
     }
 
-    function recommendHistoricalSecondPrize() {
+    const SOLO_POPULAR_DIGITS = new Set([1, 3, 7, 8, 9]);
+
+    function passesSoloCriteria(selected) {
+      const nums = selected.map((item) => item.number);
+      const highCount = nums.filter((n) => n >= 32).length;
+      const monthCount = nums.filter((n) => n <= 12).length;
+      return highCount >= 2 && monthCount <= 2 && getAcValue(nums) >= 7;
+    }
+
+    function pickSoloNumbers() {
+      const weighted = Array.from({ length: 45 }, (_, index) => {
+        const number = index + 1;
+        let weight = 1;
+        if (number >= 32) {
+          weight = 2.6;
+        } else if (number <= 12) {
+          weight = 0.65;
+        }
+        if (SOLO_POPULAR_DIGITS.has(number)) {
+          weight *= 0.55;
+        }
+        return { number, weight };
+      });
+
+      let bestFallback = pickUniqueWeighted(weighted);
+      for (let attempt = 0; attempt < 500; attempt += 1) {
+        const candidate = pickUniqueWeighted(weighted);
+        if (passesSoloCriteria(candidate) && passesRecommendFilter(candidate)) {
+          return candidate;
+        }
+        if (passesSoloCriteria(candidate)) {
+          bestFallback = candidate;
+        }
+      }
+      return bestFallback;
+    }
+
+    function recommendSoloJackpot() {
       hideSajuInput();
-      const round = getRandomRound();
-      const selected = [
-        Number(round.drwtNo1),
-        Number(round.drwtNo2),
-        Number(round.drwtNo3),
-        Number(round.drwtNo4),
-        Number(round.drwtNo5),
-        Number(round.bnusNo),
-      ].map((number) => ({ number }));
-      modeLabel.textContent = '랜덤으로 선택한 역대 2등 당첨 번호입니다.';
-      animateRecommendation(selected, 'historical', {
+      const selected = pickSoloNumbers();
+      const nums = selected.map((item) => item.number);
+      const highCount = nums.filter((n) => n >= 32).length;
+      const overlapGrade = highCount >= 3 ? '매우 낮음' : '낮음';
+
+      modeLabel.textContent = '생일 구간(1~31) 편중과 인기 패턴을 피해 중복 당첨 가능성을 낮춘 조합입니다.';
+      animateRecommendation(selected, 'solo', {
         showMetrics: false,
-        onComplete: () => renderHistoricalLabel(`${round.drwNo}회차 2등 당첨 번호 (보너스: ${round.bnusNo})`),
+        onComplete: () => {
+          renderComboMetrics(selected);
+          renderBasisLabel(`💰 32~45 고번호 ${highCount}개 포함 · 인기 패턴 회피 · 예상 중복도 ${overlapGrade}`);
+          renderPrizeHistory(selected);
+        },
       });
     }
 
@@ -1795,7 +1832,7 @@
     frequencyButton.addEventListener('click', recommendByFrequency);
     overdueButton.addEventListener('click', recommendByOverdue);
     historyFirstButton.addEventListener('click', recommendHistoricalFirstPrize);
-    historySecondButton.addEventListener('click', recommendHistoricalSecondPrize);
+    soloButton.addEventListener('click', recommendSoloJackpot);
     fortuneButton.addEventListener('click', recommendFortune);
     sajuButton.addEventListener('click', toggleSajuInput);
     sajuBoostModeButton.addEventListener('click', () => setSajuMode('boost'));
