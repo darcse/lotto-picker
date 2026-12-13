@@ -283,9 +283,179 @@
 
     .result-header {
       display: flex;
-      align-items: end;
+      align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-toggle-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #d2d2d7;
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      background: #f5f5f7;
+      color: var(--color-ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease, transform 110ms ease;
+    }
+
+    .filter-toggle-button:hover {
+      background: #e8e8ed;
+    }
+
+    .filter-toggle-button:active {
+      transform: scale(0.97);
+    }
+
+    .filter-toggle-button.open {
+      background: #1d1d1f;
+      border-color: #1d1d1f;
+      color: #ffffff;
+    }
+
+    .filter-panel {
+      display: none;
+      gap: 12px;
+      margin-top: 4px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #f5f5f7;
+    }
+
+    .filter-panel.open {
+      display: grid;
+    }
+
+    .filter-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .filter-presets {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-preset-btn {
+      border: 1px solid #d2d2d7;
+      border-radius: var(--radius-utility);
+      padding: 4px 8px;
+      background: #ffffff;
+      color: var(--color-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-preset-btn:hover {
+      color: var(--color-ink);
+      border-color: #aeaeb2;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+    }
+
+    .filter-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid #d2d2d7;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #ffffff;
+      color: var(--color-ink);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease, transform 100ms ease;
+    }
+
+    .filter-chip:active {
+      transform: scale(0.98);
+    }
+
+    .filter-chip.active {
+      border-color: var(--color-primary);
+      background: #edf5ff;
+    }
+
+    .filter-chip-text {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .filter-chip-name {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--color-ink);
+    }
+
+    .filter-chip-desc {
+      font-size: 11px;
+      line-height: 1.25;
+      color: var(--color-muted);
+    }
+
+    .filter-chip-rate {
+      flex-shrink: 0;
+      border-radius: var(--radius-pill);
+      padding: 2px 7px;
+      background: #f0f0f3;
+      color: var(--color-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .filter-chip.active .filter-chip-rate {
+      background: var(--color-primary);
+      color: #ffffff;
+    }
+
+    .filter-summary {
+      font-size: 12px;
+      color: var(--color-muted);
+      line-height: 1.4;
+    }
+
+    .filter-summary strong {
+      color: var(--color-ink);
+    }
+
+    .combo-metrics {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .combo-metric-pill {
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      background: #f5f5f7;
+      color: var(--color-muted);
+      font-size: 12px;
+      font-weight: 600;
     }
 
     .mode-label {
@@ -615,6 +785,10 @@
         height: 44px;
         font-size: 16px;
       }
+
+      .filter-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
   </style>
 </head>
@@ -634,6 +808,21 @@
             <h2 id="result-title">추천 번호</h2>
             <p id="mode-label" class="mode-label">추천 방식을 선택하세요.</p>
           </div>
+          <button id="filter-toggle-button" class="filter-toggle-button" type="button" aria-expanded="false" aria-controls="filter-panel">
+            필터 설정 · 6개 적용 ▾
+          </button>
+        </div>
+        <div id="filter-panel" class="filter-panel" aria-label="역대 분포 기반 고급 필터">
+          <div class="filter-panel-header">
+            <span class="filter-panel-title">역대 당첨 분포 필터 (빈도 · 비출현 · 음양오행 · 사주에 적용)</span>
+            <div class="filter-presets">
+              <button id="filter-preset-default" class="filter-preset-btn" type="button">기본 추천</button>
+              <button id="filter-preset-all" class="filter-preset-btn" type="button">전체 켜기</button>
+              <button id="filter-preset-none" class="filter-preset-btn" type="button">모두 끄기</button>
+            </div>
+          </div>
+          <div id="filter-grid" class="filter-grid"></div>
+          <div id="filter-summary" class="filter-summary">역대 데이터 기준 필터 충족률을 계산하고 있습니다.</div>
         </div>
         <div id="balls" class="balls">
           <p class="empty">버튼을 눌러 번호를 추천받으세요</p>
@@ -710,8 +899,143 @@
     const sajuBoostModeButton = document.querySelector('#saju-boost-mode');
     const sajuBalanceModeButton = document.querySelector('#saju-balance-mode');
     const calendarModeInputs = Array.from(document.querySelectorAll('input[name="calendar-mode"]'));
+    const filterToggleButton = document.querySelector('#filter-toggle-button');
+    const filterPanel = document.querySelector('#filter-panel');
+    const filterGrid = document.querySelector('#filter-grid');
+    const filterSummary = document.querySelector('#filter-summary');
+    const filterPresetDefault = document.querySelector('#filter-preset-default');
+    const filterPresetAll = document.querySelector('#filter-preset-all');
+    const filterPresetNone = document.querySelector('#filter-preset-none');
     let sajuMode = 'boost';
     let calendarMode = 'solar';
+
+    const FILTER_DEFINITIONS = [
+      {
+        key: 'oddEven',
+        name: '홀짝 균형',
+        desc: '홀짝 0:6 · 6:0 제외',
+        defaultOn: true,
+        check: (nums) => {
+          const odd = nums.filter((n) => n % 2 === 1).length;
+          return odd !== 0 && odd !== 6;
+        },
+      },
+      {
+        key: 'sumRange',
+        name: '총합 구간',
+        desc: '6개 번호 합계 100~170',
+        defaultOn: true,
+        check: (nums) => {
+          const total = nums.reduce((acc, n) => acc + n, 0);
+          return total >= 100 && total <= 170;
+        },
+      },
+      {
+        key: 'no3Consec',
+        name: '3연번 제외',
+        desc: '연속된 번호 3개 이상 제외',
+        defaultOn: true,
+        check: (nums) => getMaxConsecutive(nums) < 3,
+      },
+      {
+        key: 'min3Zones',
+        name: '구간 분산',
+        desc: '5개 색상 구간 중 3구간 이상',
+        defaultOn: true,
+        check: (nums) => getZoneCount(nums) >= 3,
+      },
+      {
+        key: 'max2EndDigit',
+        name: '끝수 제한',
+        desc: '같은 끝자리 최대 2개까지',
+        defaultOn: true,
+        check: (nums) => getMaxSameEndDigit(nums) <= 2,
+      },
+      {
+        key: 'acMin7',
+        name: 'AC값 7 이상',
+        desc: '번호 간격 복잡도 7 이상',
+        defaultOn: true,
+        check: (nums) => getAcValue(nums) >= 7,
+      },
+      {
+        key: 'carryover',
+        name: '이월수 포함',
+        desc: '직전 회차 번호 1~2개 포함',
+        defaultOn: false,
+        needsPrev: true,
+        check: (nums, prevNums) => {
+          if (!prevNums || prevNums.length === 0) return true;
+          const count = getCarryoverCount(nums, prevNums);
+          return count >= 1 && count <= 2;
+        },
+      },
+    ];
+
+    const activeFilters = Object.fromEntries(
+      FILTER_DEFINITIONS.map((def) => [def.key, def.defaultOn]),
+    );
+
+    function getNumberZone(number) {
+      if (number <= 10) return 0;
+      if (number <= 20) return 1;
+      if (number <= 30) return 2;
+      if (number <= 40) return 3;
+      return 4;
+    }
+
+    function getZoneCount(numbers) {
+      return new Set(numbers.map(getNumberZone)).size;
+    }
+
+    function getMaxConsecutive(numbers) {
+      const sorted = numbers.slice().sort((a, b) => a - b);
+      let maxRun = 1;
+      let run = 1;
+      for (let i = 1; i < sorted.length; i += 1) {
+        if (sorted[i] === sorted[i - 1] + 1) {
+          run += 1;
+          if (run > maxRun) maxRun = run;
+        } else {
+          run = 1;
+        }
+      }
+      return maxRun;
+    }
+
+    function getMaxSameEndDigit(numbers) {
+      const counts = new Map();
+      let max = 0;
+      for (const n of numbers) {
+        const digit = n % 10;
+        const next = (counts.get(digit) || 0) + 1;
+        counts.set(digit, next);
+        if (next > max) max = next;
+      }
+      return max;
+    }
+
+    function getAcValue(numbers) {
+      const sorted = numbers.slice().sort((a, b) => a - b);
+      const diffs = new Set();
+      for (let i = 0; i < sorted.length; i += 1) {
+        for (let j = i + 1; j < sorted.length; j += 1) {
+          diffs.add(sorted[j] - sorted[i]);
+        }
+      }
+      return diffs.size - (sorted.length - 1);
+    }
+
+    function getCarryoverCount(numbers, prevNumbers) {
+      if (!prevNumbers || prevNumbers.length === 0) return 0;
+      const prevSet = new Set(prevNumbers);
+      return numbers.filter((n) => prevSet.has(n)).length;
+    }
+
+    function getLatestRoundNumbers() {
+      const latest = state.rounds.at(-1);
+      return latest ? getRoundNumbers(latest) : [];
+    }
 
     function getBallColor(number) {
       if (number <= 10) return 'yellow';
@@ -783,20 +1107,145 @@
     }
 
     function passesRecommendFilter(selected) {
-      const oddCount = selected.filter((item) => item.number % 2 === 1).length;
-      const total = selected.reduce((sum, item) => sum + item.number, 0);
-      return oddCount !== 0 && oddCount !== 6 && total >= 100 && total <= 170;
+      const nums = selected.map((item) => item.number);
+      const latestNums = getLatestRoundNumbers();
+      return FILTER_DEFINITIONS.every((def) => {
+        if (!activeFilters[def.key]) return true;
+        return def.check(nums, latestNums);
+      });
     }
 
     function pickFilteredWeighted(stats, weightKey) {
       let selected = pickWeighted(stats, weightKey);
-      for (let attempt = 0; attempt < 100; attempt += 1) {
+      for (let attempt = 0; attempt < 500; attempt += 1) {
         if (passesRecommendFilter(selected)) {
           return selected;
         }
         selected = pickWeighted(stats, weightKey);
       }
       return selected;
+    }
+
+    function computeFilterRates() {
+      const total = state.rounds.length;
+      if (total === 0) {
+        return { perFilter: {}, combinedCount: 0, combinedTotal: 0 };
+      }
+
+      const roundNumbersList = state.rounds.map(getRoundNumbers);
+      const perFilter = {};
+      for (const def of FILTER_DEFINITIONS) {
+        let passed = 0;
+        const startIdx = def.needsPrev ? 1 : 0;
+        const denom = Math.max(1, total - startIdx);
+        for (let i = startIdx; i < total; i += 1) {
+          const prev = i > 0 ? roundNumbersList[i - 1] : null;
+          if (def.check(roundNumbersList[i], prev)) {
+            passed += 1;
+          }
+        }
+        perFilter[def.key] = (passed / denom) * 100;
+      }
+
+      const enabledDefs = FILTER_DEFINITIONS.filter((def) => activeFilters[def.key]);
+      const needsPrev = enabledDefs.some((def) => def.needsPrev);
+      const startIdx = needsPrev ? 1 : 0;
+      const combinedTotal = Math.max(0, total - startIdx);
+      let combinedCount = 0;
+
+      for (let i = startIdx; i < total; i += 1) {
+        const nums = roundNumbersList[i];
+        const prev = i > 0 ? roundNumbersList[i - 1] : null;
+        if (enabledDefs.every((def) => def.check(nums, prev))) {
+          combinedCount += 1;
+        }
+      }
+
+      return { perFilter, combinedCount, combinedTotal };
+    }
+
+    function updateFilterToggleLabel() {
+      const activeCount = FILTER_DEFINITIONS.filter((def) => activeFilters[def.key]).length;
+      const isOpen = filterPanel.classList.contains('open');
+      filterToggleButton.textContent = `필터 설정 · ${activeCount}개 적용 ${isOpen ? '▴' : '▾'}`;
+      filterToggleButton.classList.toggle('open', isOpen);
+      filterToggleButton.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    function renderFilterPanel() {
+      const { perFilter, combinedCount, combinedTotal } = computeFilterRates();
+      filterGrid.innerHTML = FILTER_DEFINITIONS.map((def) => {
+        const isOn = activeFilters[def.key];
+        const rateText = typeof perFilter[def.key] === 'number'
+          ? `${perFilter[def.key].toFixed(1)}%`
+          : '-';
+        return `
+          <button
+            type="button"
+            class="filter-chip ${isOn ? 'active' : ''}"
+            data-filter-key="${def.key}"
+            aria-pressed="${isOn}"
+          >
+            <span class="filter-chip-text">
+              <span class="filter-chip-name">${def.name}</span>
+              <span class="filter-chip-desc">${def.desc}</span>
+            </span>
+            <span class="filter-chip-rate">${rateText}</span>
+          </button>
+        `;
+      }).join('');
+
+      if (combinedTotal > 0) {
+        const combinedPct = ((combinedCount / combinedTotal) * 100).toFixed(1);
+        const activeCount = FILTER_DEFINITIONS.filter((def) => activeFilters[def.key]).length;
+        filterSummary.innerHTML = activeCount === 0
+          ? '현재 적용된 필터가 없습니다. <strong>모든 조합</strong>이 그대로 추천됩니다.'
+          : `선택한 ${activeCount}개 필터 조합: 역대 ${combinedTotal.toLocaleString()}회차 중 <strong>${combinedCount.toLocaleString()}회차 충족 (${combinedPct}%)</strong>`;
+      }
+
+      updateFilterToggleLabel();
+    }
+
+    function toggleFilter(key) {
+      activeFilters[key] = !activeFilters[key];
+      renderFilterPanel();
+    }
+
+    function applyFilterPreset(mode) {
+      for (const def of FILTER_DEFINITIONS) {
+        if (mode === 'default') activeFilters[def.key] = def.defaultOn;
+        if (mode === 'all') activeFilters[def.key] = true;
+        if (mode === 'none') activeFilters[def.key] = false;
+      }
+      renderFilterPanel();
+    }
+
+    function renderComboMetrics(selected) {
+      const nums = selected.map((item) => item.number);
+      const odd = nums.filter((n) => n % 2 === 1).length;
+      const even = nums.length - odd;
+      const total = nums.reduce((acc, n) => acc + n, 0);
+      const zones = getZoneCount(nums);
+      const ac = getAcValue(nums);
+      const maxConsec = getMaxConsecutive(nums);
+      const latestNums = getLatestRoundNumbers();
+      const carryover = getCarryoverCount(nums, latestNums);
+
+      const strip = document.createElement('div');
+      strip.className = 'combo-metrics';
+      const items = [
+        `홀짝 ${odd}:${even}`,
+        `총합 ${total}`,
+        `${zones}개 구간`,
+        `AC ${ac}`,
+        maxConsec >= 2 ? `${maxConsec}연번` : '연번 없음',
+      ];
+      if (latestNums.length > 0) {
+        items.push(`이월수 ${carryover}개`);
+      }
+
+      strip.innerHTML = items.map((text) => `<span class="combo-metric-pill">${text}</span>`).join('');
+      balls.appendChild(strip);
     }
 
     function renderBalls(selected, mode) {
@@ -918,6 +1367,7 @@
               if (options.onComplete) {
                 options.onComplete();
               } else {
+                renderComboMetrics(selected);
                 renderPrizeHistory(selected);
               }
               setButtonsDisabled(false);
@@ -1049,12 +1499,19 @@
         const boosted = energy.ranges.some(([start, end]) => number >= start && number <= end);
         return { number, weight: boosted ? 3 : 1 };
       });
-      const selected = pickUniqueWeighted(weighted);
+      let selected = pickUniqueWeighted(weighted);
+      for (let attempt = 0; attempt < 500; attempt += 1) {
+        if (passesRecommendFilter(selected)) {
+          break;
+        }
+        selected = pickUniqueWeighted(weighted);
+      }
 
       modeLabel.textContent = `${month}월 ${day}일의 기운으로 뽑은 번호입니다.`;
       animateRecommendation(selected, 'fortune', {
         showMetrics: false,
         onComplete: () => {
+          renderComboMetrics(selected);
           renderPrizeHistory(selected);
           renderHistoricalLabel(`오늘의 기운: ${month}월 ${day}일 · ${energy.element} · ${yinYang}`);
         },
@@ -1274,7 +1731,13 @@
       const yearBranch = earthlyBranches[((baseDate.year - 4) % 12 + 12) % 12];
       const monthBranch = monthBranches[baseDate.month];
       const timeBranch = timeBranches[sajuTimeSelect.value];
-      const sajuResult = getSajuResult(yearStem, yearBranch, monthBranch, timeBranch, sajuMode);
+      let sajuResult = getSajuResult(yearStem, yearBranch, monthBranch, timeBranch, sajuMode);
+      for (let attempt = 0; attempt < 200; attempt += 1) {
+        if (passesRecommendFilter(sajuResult.selected)) {
+          break;
+        }
+        sajuResult = getSajuResult(yearStem, yearBranch, monthBranch, timeBranch, sajuMode);
+      }
       const selected = sajuResult.selected;
       const resultText = `${baseDate.label} [년주: ${yearStem.hanja}(${yearStem.element}) · 월지: ${monthBranch.hanja}(${monthBranch.element}) · 시지: ${timeBranch.hanja}(${timeBranch.element})]`;
       const guideText = sajuMode === 'boost'
@@ -1285,6 +1748,7 @@
       animateRecommendation(selected, 'saju', {
         showMetrics: false,
         onComplete: () => {
+          renderComboMetrics(selected);
           renderBasisLabel(resultText);
           const guide = document.createElement('div');
           guide.className = 'saju-guide';
@@ -1320,6 +1784,7 @@
         summary.textContent = '로또도 사는 놈이 된다!';
         statusBox.textContent = `총 ${state.rounds.length}회차 데이터 기준 · 최신 ${latestDraw}회차까지 반영했습니다.`;
         renderChart(state.stats);
+        renderFilterPanel();
         frequencyButton.disabled = false;
         overdueButton.disabled = false;
       } catch (error) {
@@ -1342,7 +1807,20 @@
     sajuMonthInput.addEventListener('input', () => moveFocusWhenFilled(sajuMonthInput, sajuDayInput, 2));
     sajuDayInput.addEventListener('input', () => onlyDigits(sajuDayInput));
     sajuConfirmButton.addEventListener('click', recommendSaju);
+    filterToggleButton.addEventListener('click', () => {
+      filterPanel.classList.toggle('open');
+      updateFilterToggleLabel();
+    });
+    filterGrid.addEventListener('click', (event) => {
+      const chip = event.target.closest('.filter-chip');
+      if (!chip) return;
+      toggleFilter(chip.dataset.filterKey);
+    });
+    filterPresetDefault.addEventListener('click', () => applyFilterPreset('default'));
+    filterPresetAll.addEventListener('click', () => applyFilterPreset('all'));
+    filterPresetNone.addEventListener('click', () => applyFilterPreset('none'));
 
+    renderFilterPanel();
     loadData();
   </script>
 </body>
